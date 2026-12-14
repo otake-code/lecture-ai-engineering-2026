@@ -79,11 +79,32 @@ aws_lambda_function.chat will be created
 
 <!-- 基礎・実装・発展1・発展2のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- 取り組んだレベル：基礎
+- やったこと：Terraform で AWS にアプリをデプロイし、ログイン後の応答、未ログイン API の応答、Lambda のログを確認した。
+- 基礎の記録：
+  - 動作：
+    - モデル：`us.amazon.nova-lite-v1:0`
+    - 2026-12-14 08:48:30 UTC：入力5、出力97トークン、実行時間2977.45 ms
+    - 2026-12-14 08:48:35 UTC：入力112、出力103トークン、実行時間854.09 ms
+    - 2026-12-14 08:48:46 UTC：入力227、出力179トークン、実行時間856.73 ms
+  - 公開範囲：画面の URL は公開しない。ログインできるのは `allowed_emails` に設定したアドレスだけで、サインアップはできない。未ログインで API を呼ぶと `HTTP/2 401` が返る。
+  - 構成：
+    - 画面配信：CloudFront（`aws_cloudfront_distribution.website`）
+    - 画面ファイル：S3（`aws_s3_bucket.website`）
+    - 認証：Cognito（`aws_cognito_user_pool.chatbot`）
+    - API：API Gateway（`aws_api_gateway_rest_api.chatbot`）
+    - アプリ処理：Lambda（`aws_lambda_function.chat`）
+    - 回答生成：Amazon Bedrock の Nova Lite
+    - ログ：CloudWatch Logs（`aws_cloudwatch_log_group.chat_lambda`）
+    - Terraform state：セットアップスクリプトで作成した S3 バケット
+  - 月額試算（Bedrock 推論のみ）：
+    - 想定：月20,000回（課題の例：利用者100人 × 1日10回 × 20日）
+    - 1回あたりの平均：入力115、出力126トークン（STEP 5 のログ3回分を平均し、整数に丸めた）
+    - 単価：[Amazon Bedrock 料金ページ](https://aws.amazon.com/bedrock/pricing/) で確認した Nova Lite の単価は、入力 $0.06／100万トークン、出力 $0.24／100万トークン
+    - 計算：20,000 × (115 ÷ 1,000,000 × $0.06 + 126 ÷ 1,000,000 × $0.24) = $0.7428
+    - 推論料金の概算：約 $0.74／月。Lambda、API Gateway、CloudFront、S3、CloudWatch Logs などの料金は含まない
+- AI ツールを使った箇所と、自分で確かめた範囲：Copilot にログの整理、料金試算を相談した。自分で apply の完了表示、ログイン前 API の `HTTP/2 401`、CloudWatch Logs のモデル・トークン数・実行時間を確認した。
+- 気づき・疑問：会話履歴が増えると入力トークン数も増えるため、推論料金は質問数だけでなく、会話の長さにも左右される。Bedrock の推論料金だけなら月20,000回で、月額約 $0.74 と想像よりも安価だと感じた。しかし今回の試算は Bedrock の推論料金だけなので、実際の利用料金を考えるには他の AWS サービス分も確認する必要もあるので注意が必要だと考える。
 
 ### 実装 の記録
 
@@ -126,6 +147,6 @@ aws_lambda_function.chat will be created
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-[アカウントID]-us-east-1 を削除しました。
