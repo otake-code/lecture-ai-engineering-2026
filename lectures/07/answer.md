@@ -4,23 +4,76 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "ViUGuAuVGZr3M5rOjdYeXB0JTR2TFVdsZfFalmfvEOc="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID" = "us.amazon.nova-lite-v1:0"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E3CMQ7E7FQBJKV
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-14T08:48:29.006000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Using model: us.amazon.nova-lite-v1:0
+2026-12-14T08:48:30.160000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Bedrock response: {"output": {"message": {"content": [{"text": "日本の首都は東京です。東京は日本の政治、経済、文化の中心地であり、多くの政府機関や大使館が所在しています。また、東京は世界有数の大都市であり、多様な文化や生活様式が融合する国際的な都市でもあります。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 5, "outputTokens": 97, "totalTokens": 102, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-14T08:48:30.167000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 REPORT RequestId: ad7188e3-712a-4ae6-9d46-4db1cb6f1572  Duration: 2977.45 ms    Billed Duration: 3315 ms        Memory Size: 128 MB        Max Memory Used: 90 MB  Init Duration: 337.04 ms
+2026-12-14T08:48:34.192000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Using model: us.amazon.nova-lite-v1:0
+2026-12-14T08:48:35.025000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Bedrock response: {"output": {"message": {"content": [{"text": "申し訳ありませんが、私は現在のリアルタイムの情報にアクセスできないため、今日の天気について具体的な情報を提供することはできません。天気予報は、地域によって大きく異なるため、お住まいの地域や目的地の天気予報を確認することをおすすめします。多くの国では、ウェブ上での天気予報や、スマートフォンの天気アプリ、ラジオやテレビの天気情報など、様々な方法で最新の天気情報を得ることができます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 112, "outputTokens": 103, "totalTokens": 215, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-14T08:48:35.046000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 REPORT RequestId: 0fcf8a23-c9ba-4165-ae1d-37211760ed49  Duration: 854.09 ms     Billed Duration: 855 ms Memory Size: 128 MB        Max Memory Used: 90 MB
+2026-12-14T08:48:45.369000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Using model: us.amazon.nova-lite-v1:0
+2026-12-14T08:48:46.217000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 Bedrock response: {"output": {"message": {"content": [{"text": "円の面積の公式は以下の通りです：\\n\\n\\\\[ \\\\text{面積} = \\\\pi \\\\times r^2 \\\\]\\n\\nこの公式は、円の半径を \\\\( r \\\\) として表されます。ここで、\\\\( \\\\pi \\\\)（パイ）は円周率で、その値は約3.14159です。\\n\\nこの公式は円の面積を計算する際に使用されます。例えば、半径が5cmの円の面積を計算する場合、次のようにします：\\n\\n\\\\[ \\\\text{面積} = \\\\pi \\\\times 5^2 = \\\\pi \\\\times 25 \\\\approx 78.54 \\\\text{平方cm} \\\\]\\n\\nこのように、半径の値を公式に代入することで、円の面積を求めることができます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 227, "outputTokens": 179, "totalTokens": 406, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-14T08:48:46.226000+00:00 2026/12/14/[$LATEST]48953027a8af4e8da5ce27594ed216e8 REPORT RequestId: 82ae52dc-f4b8-48d2-b2eb-240ae6417520  Duration: 856.73 ms     Billed Duration: 857 ms Memory Size: 128 MB        Max Memory Used: 90 MB
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：ログインせずに API を呼ぶと `HTTP/2 401` が返り、認証が必要なことを確認できた。Lambda のログでは使用モデル、入出力トークン数、実行時間も確認できた。今回の演習を通して、アプリを公開する際には、動作確認だけでなく、権限や公開範囲、利用料金まで考える必要があると気づいた。また、Terraform でインフラ構成をコード管理すると、apply 前に plan で変更内容を確認でき、環境を再現しやすくなる点も学んだ。
 
 ## 宿題
 
